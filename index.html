@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zander Johnson</title>
+<meta name="description" content="Zander Johnson: computer science student at the University of Oregon. Projects: VendHub, Shift, and a neural-network chess bot on Lichess.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ============ EDIT ME: colors ============ */
+  :root{
+    --bg:#fbf8f3;
+    --ink:#1c1a24;
+    --muted:#6b6878;
+    --card:#ffffff;
+    --line:#ece7df;
+    --a:#ff6b4a;   /* coral */
+    --b:#7c5cff;   /* violet */
+    --c:#1fc8a9;   /* mint */
+    --d:#ffc43d;   /* sun */
+    --radius:22px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;overflow-x:hidden}
+  h1,h2,h3,.logo{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+  a{color:inherit}
+  ::selection{background:var(--d)}
+
+  /* background canvas + blobs */
+  #dots{position:fixed;inset:0;z-index:-1;pointer-events:none}
+  .blob{position:fixed;width:46vmax;height:46vmax;border-radius:50%;filter:blur(70px);opacity:.33;z-index:-2;animation:float 22s ease-in-out infinite alternate}
+  .blob.one{background:var(--a);top:-18vmax;left:-12vmax}
+  .blob.two{background:var(--b);bottom:-22vmax;right:-14vmax;animation-delay:-7s}
+  .blob.three{background:var(--c);top:35%;left:55%;width:28vmax;height:28vmax;animation-delay:-13s;opacity:.22}
+  @keyframes float{to{transform:translate(6vmax,4vmax) scale(1.12) rotate(25deg)}}
+
+  /* cursor follower */
+  #cursor{position:fixed;width:34px;height:34px;border:2px solid var(--b);border-radius:50%;pointer-events:none;z-index:100;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s,border-color .2s;mix-blend-mode:multiply}
+  #cursor.big{width:70px;height:70px;background:rgba(124,92,255,.12);border-color:var(--a)}
+  @media (hover:none){#cursor{display:none}}
+
+  /* scroll progress */
+  #progress{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--a),var(--d),var(--c),var(--b));z-index:60}
+
+  /* nav */
+  nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;padding:8px 10px 8px 18px;background:rgba(255,255,255,.72);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:999px;z-index:50;box-shadow:0 8px 30px rgba(28,26,36,.06)}
+  .logo{font-weight:700;margin-right:10px;text-decoration:none}
+  .logo span{display:inline-block;transition:transform .3s}
+  .logo:hover span{transform:rotate(-12deg) scale(1.2)}
+  nav a.link{padding:7px 14px;border-radius:999px;text-decoration:none;font-size:.92rem;color:var(--muted);transition:.2s}
+  nav a.link:hover{background:var(--ink);color:#fff}
+  @media(max-width:560px){nav a.link{padding:6px 9px;font-size:.82rem}.logo{display:none}}
+
+  section{max-width:1100px;margin:0 auto;padding:110px 24px}
+
+  /* hero */
+  .hero{min-height:100vh;display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:center;padding-top:130px}
+  @media(max-width:880px){.hero{grid-template-columns:1fr}}
+  .hi{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;background:#fff;border:1px solid var(--line);border-radius:999px;font-size:.88rem;color:var(--muted)}
+  .wave{display:inline-block;animation:wave 2.2s infinite;transform-origin:70% 70%}
+  @keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(14deg)}20%{transform:rotate(-8deg)}40%{transform:rotate(-4deg)}50%{transform:rotate(10deg)}}
+  h1{font-size:clamp(3rem,8vw,6.2rem);line-height:.95;margin:22px 0 18px}
+  h1 .letter{display:inline-block;transition:transform .25s cubic-bezier(.3,1.8,.5,1),color .25s;cursor:default}
+  h1 .letter:hover{transform:translateY(-14px) rotate(-8deg);color:var(--a)}
+  .grad{background:linear-gradient(90deg,var(--a),var(--b),var(--c),var(--a));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shift 6s linear infinite}
+  @keyframes shift{to{background-position:300% 0}}
+  .typed{font-size:clamp(1.15rem,2.4vw,1.5rem);color:var(--muted);min-height:2.2em}
+  .typed b{color:var(--ink);font-weight:600}
+  .caret{display:inline-block;width:3px;height:1.1em;background:var(--a);vertical-align:-3px;margin-left:3px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:14px 24px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid var(--ink);transition:transform .2s,box-shadow .2s,background .2s;will-change:transform}
+  .btn.solid{background:var(--ink);color:#fff;box-shadow:5px 5px 0 var(--a)}
+  .btn.solid:hover{box-shadow:8px 8px 0 var(--b)}
+  .btn.ghost{background:#fff}
+  .btn.ghost:hover{background:var(--d)}
+
+  /* knight mini-game */
+  .game{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 20px 60px rgba(28,26,36,.08);transform:rotate(1.5deg);transition:transform .4s}
+  .game:hover{transform:rotate(0) scale(1.02)}
+  .game h3{font-size:1.05rem;display:flex;justify-content:space-between;align-items:center}
+  .game p{font-size:.86rem;color:var(--muted);margin:4px 0 12px}
+  .board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border-radius:12px;overflow:hidden;border:2px solid var(--ink)}
+  .sq{position:relative;display:grid;place-items:center;font-size:clamp(1rem,3.2vw,1.7rem);cursor:pointer;transition:background .2s;user-select:none}
+  .sq.l{background:#f3ead9}.sq.d{background:#b9a6ff}
+  .sq.visited{background:var(--c)!important;color:#fff;font-size:.8rem;font-weight:700;font-family:"Space Grotesk"}
+  .sq.move::after{content:"";width:28%;height:28%;border-radius:50%;background:var(--a);animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{transform:scale(1.4);opacity:.6}}
+  .sq.knight{background:var(--d)!important;font-size:clamp(1.3rem,4vw,2.1rem)}
+  .sq.knight span{animation:hop .45s cubic-bezier(.3,1.8,.5,1)}
+  @keyframes hop{from{transform:translateY(-30px) scale(.6)}}
+  .gstats{display:flex;justify-content:space-between;margin-top:12px;font-size:.85rem}
+  .gstats button{border:none;background:var(--ink);color:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:600}
+
+  /* marquee */
+  .marquee{overflow:hidden;border-block:2px solid var(--ink);background:var(--d);transform:rotate(-1.5deg);margin:20px -20px}
+  .marquee div{display:flex;gap:40px;width:max-content;padding:14px 0;animation:scroll 28s linear infinite;font-family:"Space Grotesk";font-weight:700;font-size:1.4rem}
+  .marquee:hover div{animation-play-state:paused}
+  @keyframes scroll{to{transform:translateX(-50%)}}
+
+  /* sections */
+  .eyebrow{font-weight:600;color:var(--a);text-transform:uppercase;letter-spacing:.14em;font-size:.8rem}
+  h2{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.05;margin:10px 0 40px}
+
+  /* project cards */
+  .projects{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px}
+  .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px;text-decoration:none;display:flex;flex-direction:column;gap:12px;overflow:hidden;transform-style:preserve-3d;transition:transform .15s ease-out,box-shadow .3s;box-shadow:0 10px 30px rgba(28,26,36,.06)}
+  .card:hover{box-shadow:0 30px 70px rgba(28,26,36,.14)}
+  .card::before{content:"";position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),var(--glow,rgba(124,92,255,.16)),transparent 45%);opacity:0;transition:opacity .3s;pointer-events:none}
+  .card:hover::before{opacity:1}
+  .icon{width:62px;height:62px;border-radius:18px;display:grid;place-items:center;font-size:1.9rem;transform:translateZ(40px);transition:transform .4s cubic-bezier(.3,1.8,.5,1)}
+  .card:hover .icon{transform:translateZ(40px) rotate(-10deg) scale(1.1)}
+  .card h3{font-size:1.55rem;transform:translateZ(25px)}
+  .card p{color:var(--muted);font-size:.96rem;flex:1}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{font-size:.76rem;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+  .go{display:flex;align-items:center;justify-content:space-between;font-weight:600;margin-top:6px}
+  .go .arrow{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;transition:transform .3s}
+  .card:hover .arrow{transform:rotate(-45deg)}
+  .status{position:absolute;top:22px;right:22px;font-size:.74rem;font-weight:600;padding:4px 10px;border-radius:999px;display:flex;align-items:center;gap:6px}
+  .status.live{background:#dcfaf3;color:#0d8a73}
+  .status.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#12b893;animation:pulse 1.4s infinite}
+  .status.soon{background:#fff3d4;color:#9a6a00}
+  .card.soon{border-style:dashed;cursor:default}
+
+  /* more projects */
+  .more{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:40px}
+  .mini{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;border-radius:16px;background:rgba(255,255,255,.7);border:1px solid var(--line);text-decoration:none;transition:transform .25s,background .25s}
+  .mini:hover{transform:translateY(-4px);background:#fff}
+  .mini b{display:block;font-family:"Space Grotesk"}
+  .mini small{color:var(--muted);font-size:.82rem;line-height:1.45;display:block}
+  .mini .e{font-size:1.4rem}
+
+  /* about */
+  .about{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:start}
+  @media(max-width:820px){.about{grid-template-columns:1fr}}
+  .about p{font-size:1.08rem;color:#3d3a48;margin-bottom:14px}
+  .stack{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{padding:10px 16px;border-radius:14px;background:#fff;border:2px solid var(--ink);font-weight:600;cursor:grab;user-select:none;transition:transform .2s,background .2s;touch-action:none}
+  .chip:hover{transform:translateY(-3px) rotate(-3deg);background:var(--d)}
+  .chip.dragging{cursor:grabbing;z-index:20;box-shadow:6px 6px 0 var(--b)}
+  .hint{font-size:.8rem;color:var(--muted);margin-top:10px}
+
+  /* contact */
+  .contact{text-align:center}
+  .big-link{font-family:"Space Grotesk";font-weight:700;font-size:clamp(2rem,6vw,4.2rem);text-decoration:none;display:inline-block;position:relative}
+  .big-link::after{content:"";position:absolute;left:0;bottom:4px;height:8px;width:100%;background:var(--d);z-index:-1;transform:scaleX(.2);transform-origin:left;transition:transform .4s}
+  .big-link:hover::after{transform:scaleX(1)}
+  .socials{display:flex;justify-content:center;gap:14px;margin-top:26px;flex-wrap:wrap}
+  footer{text-align:center;padding:40px;color:var(--muted);font-size:.86rem}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(40px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  /* confetti */
+  .confetti{position:fixed;width:9px;height:14px;pointer-events:none;z-index:90;border-radius:2px}
+
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="blob one"></div><div class="blob two"></div><div class="blob three"></div>
+<canvas id="dots"></canvas>
+<div id="cursor"></div>
+<div id="progress"></div>
+
+<nav>
+  <a class="logo" href="#top"><span>♞</span> zander</a>
+  <a class="link" href="#projects">Projects</a>
+  <a class="link" href="#about">About</a>
+  <a class="link" href="#contact">Contact</a>
+</nav>
+
+<section class="hero" id="top">
+  <div>
+    <span class="hi"><span class="wave">👋</span> Hey, I'm</span>
+    <h1 id="name"><span class="grad">Zander</span><br>Johnson</h1>
+    <div class="typed"><span id="typed"></span><span class="caret"></span></div>
+    <div class="cta">
+      <a class="btn solid magnetic" href="#projects">See my projects ↓</a>
+      <a class="btn ghost magnetic" href="https://github.com/zanderrjohnson-CS" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </div>
+
+  <div class="game reveal">
+    <h3>Knight's tour <span>♞</span></h3>
+    <p>Click a glowing square to hop. Can you visit all 64 squares without landing on one twice?</p>
+    <div class="board" id="board"></div>
+    <div class="gstats"><span id="gmsg">Squares visited: <b id="count">1</b>/64</span><button id="reset">Reset</button></div>
+  </div>
+</section>
+
+<div class="marquee"><div id="marq"></div></div>
+
+<section id="projects">
+  <div class="eyebrow reveal">Things I've built</div>
+  <h2 class="reveal">Projects you can<br>actually click on.</h2>
+
+  <div class="projects">
+    <!-- ============ VendHub ============ -->
+    <a class="card tilt reveal" href="https://www.vendhubhq.com/" target="_blank" rel="noopener" style="--glow:rgba(255,107,74,.18)">
+      <span class="status live">Live</span>
+      <div class="icon" style="background:#ffe4dc">🥤</div>
+      <h3>VendHub</h3>
+      <p>The operating system for unattended retail. Vending operators can scout locations, compare machines, order stock, and see sales from every machine in one dashboard.</p>
+      <div class="tags"><span class="tag">Web app</span><span class="tag">Startup</span><span class="tag">Analytics</span></div>
+      <div class="go">vendhubhq.com <span class="arrow">→</span></div>
+    </a>
+
+    <!-- ============ Shift (add URL later: change to <a ... href="..."> and status to live) ============ -->
+    <div class="card tilt soon reveal" style="--glow:rgba(31,200,169,.18)">
+      <span class="status soon">Coming soon</span>
+      <div class="icon" style="background:#d9f7f0">🏡</div>
+      <h3>Shift</h3>
+      <p>A vacation rental website. Browse stays, check dates, and book a getaway. The link goes live here soon.</p>
+      <div class="tags"><span class="tag">Web app</span><span class="tag">Booking</span></div>
+      <div class="go">Launching soon <span class="arrow">⏳</span></div>
+    </div>
+
+    <!-- ============ Chess bot (set LICHESS_BOT below) ============ -->
+    <a class="card tilt reveal" id="chesscard" href="https://github.com/zanderrjohnson-CS/ChessGame" target="_blank" rel="noopener" style="--glow:rgba(124,92,255,.2)">
+      <span class="status live">Play it</span>
+      <div class="icon" style="background:#ebe5ff">♞</div>
+      <h3>Chess bot on Lichess</h3>
+      <p>A PyTorch policy network trained on grandmaster games, paired with alpha-beta search to double-check its instincts. Challenge it to a game on Lichess.</p>
+      <div class="tags"><span class="tag">PyTorch</span><span class="tag">Neural net</span><span class="tag">Alpha-beta</span></div>
+      <div class="go"><span id="chesslabel">Challenge it on Lichess</span> <span class="arrow">→</span></div>
+    </a>
+  </div>
+
+  <div class="more">
+    <a class="mini reveal" href="https://github.com/zanderrjohnson-CS/NBA_alg" target="_blank" rel="noopener"><span class="e">🏀</span><span><b>NBA predictor</b><small>Scrapes ESPN stats, predicts results, and backtests ROI.</small></span></a>
+    <a class="mini reveal" href="https://github.com/zanderrjohnson-CS/Modern_AI_LinkedIn_Poster" target="_blank" rel="noopener"><span class="e">✍️</span><span><b>AI LinkedIn poster</b><small>Gemini writes and schedules posts, then tracks what performs.</small></span></a>
+    <a class="mini reveal" href="https://github.com/zanderrjohnson-CS/ChessGame" target="_blank" rel="noopener"><span class="e">🧠</span><span><b>Chess bot source</b><small>Training pipeline, model, and search code behind the bot.</small></span></a>
+  </div>
+</section>
+
+<section id="about">
+  <div class="about">
+    <div>
+      <div class="eyebrow reveal">About</div>
+      <h2 class="reveal">I like building<br>things people use.</h2>
+    </div>
+    <div class="reveal">
+      <p>I'm a computer science student at the University of Oregon. I like shipping real products, from tools for vending operators to machine learning projects like a chess bot you can play against.</p>
+      <p>Lately I've been working on web apps, data pipelines, and neural networks.</p>
+      <div class="stack" id="stack">
+        <span class="chip">Python</span><span class="chip">PyTorch</span><span class="chip">JavaScript</span><span class="chip">React</span><span class="chip">FastAPI</span><span class="chip">SQL</span><span class="chip">Selenium</span><span class="chip">C</span>
+      </div>
+      <div class="hint">Psst: the chips are draggable. Toss them around.</div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="eyebrow reveal">Say hi</div>
+  <h2 class="reveal">Let's build something.</h2>
+  <a class="big-link reveal" href="https://github.com/zanderrjohnson-CS" target="_blank" rel="noopener">@zanderrjohnson-CS ↗</a>
+  <div class="socials reveal">
+    <a class="btn ghost magnetic" href="https://github.com/zanderrjohnson-CS" target="_blank" rel="noopener">GitHub</a>
+    <a class="btn ghost magnetic" id="lichesslink" href="https://lichess.org" target="_blank" rel="noopener">Lichess</a>
+  </div>
+</section>
+
+<footer>Made by Zander · Click anywhere for confetti 🎉</footer>
+
+<script>
+/* ============ EDIT ME ============ */
+const LICHESS_BOT = "";   // e.g. "ZanderBot" -> links to https://lichess.org/@/ZanderBot
+const ROLES = ["CS student at the University of Oregon","building <b>VendHub</b>","training a <b>chess bot</b> 🤖♞","shipping <b>Shift</b> soon 🏡"];
+const MARQUEE = ["VendHub","✦","Shift","✦","Chess bot","✦","PyTorch","✦","Web apps","✦","Go Ducks","✦"];
+
+/* lichess links */
+if (LICHESS_BOT) {
+  const url = "https://lichess.org/@/" + LICHESS_BOT;
+  document.getElementById("chesscard").href = url;
+  document.getElementById("lichesslink").href = url;
+  document.getElementById("chesslabel").textContent = "lichess.org/@/" + LICHESS_BOT;
+}
+
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* name letters bounce */
+(function splitName(){
+  const h = document.getElementById("name");
+  h.childNodes.forEach(node=>{
+    if (node.nodeType===3 && node.textContent.trim()){
+      const frag=document.createDocumentFragment();
+      [...node.textContent].forEach(ch=>{const s=document.createElement("span");s.className="letter";s.textContent=ch;frag.appendChild(s)});
+      node.replaceWith(frag);
+    }
+  });
+})();
+
+/* typewriter */
+(function type(){
+  const el=document.getElementById("typed");let i=0,j=0,del=false;
+  function tick(){
+    const full=ROLES[i];const plain=full.replace(/<[^>]+>/g,"");
+    j+=del?-1:1;
+    // rebuild with markup by slicing visible chars
+    let out="",count=0,inTag=false;
+    for(const ch of full){if(ch==="<")inTag=true;if(inTag){out+=ch;if(ch===">")inTag=false;continue}if(count<j){out+=ch;count++}}
+    el.innerHTML=out;
+    let wait=del?35:70;
+    if(!del&&j>=plain.length){del=true;wait=1700}
+    else if(del&&j<=0){del=false;i=(i+1)%ROLES.length;wait=350}
+    setTimeout(tick,wait);
+  }
+  tick();
+})();
+
+/* marquee */
+document.getElementById("marq").innerHTML=[...MARQUEE,...MARQUEE,...MARQUEE,...MARQUEE].map(t=>`<span>${t}</span>`).join("");
+
+/* cursor */
+const cur=document.getElementById("cursor");let mx=innerWidth/2,my=innerHeight/2,cx=mx,cy=my;
+addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY});
+(function loop(){cx+=(mx-cx)*.2;cy+=(my-cy)*.2;cur.style.left=cx+"px";cur.style.top=cy+"px";requestAnimationFrame(loop)})();
+document.querySelectorAll("a,button,.sq,.chip").forEach(el=>{el.addEventListener("mouseenter",()=>cur.classList.add("big"));el.addEventListener("mouseleave",()=>cur.classList.remove("big"))});
+
+/* scroll progress */
+addEventListener("scroll",()=>{const h=document.documentElement;document.getElementById("progress").style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%"});
+
+/* reveal on scroll */
+const io=new IntersectionObserver(es=>es.forEach((e)=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll(".reveal").forEach((el,k)=>{el.style.transitionDelay=(k%3)*90+"ms";io.observe(el)});
+
+/* tilt + spotlight cards */
+document.querySelectorAll(".tilt").forEach(c=>{
+  c.addEventListener("mousemove",e=>{const r=c.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    c.style.setProperty("--mx",x*100+"%");c.style.setProperty("--my",y*100+"%");
+    if(!reduce)c.style.transform=`perspective(900px) rotateY(${(x-.5)*12}deg) rotateX(${(.5-y)*12}deg) translateY(-6px)`});
+  c.addEventListener("mouseleave",()=>{c.style.transform=""});
+});
+
+/* magnetic buttons */
+document.querySelectorAll(".magnetic").forEach(b=>{
+  b.addEventListener("mousemove",e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.35}px)`});
+  b.addEventListener("mouseleave",()=>b.style.transform="");
+});
+
+/* interactive dot field */
+(function dots(){
+  const cv=document.getElementById("dots"),ctx=cv.getContext("2d");let W,H,pts=[];const gap=34;
+  function size(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;cv.style.width=innerWidth+"px";cv.style.height=innerHeight+"px";
+    pts=[];for(let x=gap/2;x<innerWidth;x+=gap)for(let y=gap/2;y<innerHeight;y+=gap)pts.push({x,y})}
+  size();addEventListener("resize",size);
+  function draw(){ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);ctx.clearRect(0,0,innerWidth,innerHeight);
+    for(const p of pts){const dx=p.x-cx,dy=p.y-cy,d=Math.hypot(dx,dy);const f=Math.max(0,1-d/160);
+      const ox=d?dx/d*f*18:0,oy=d?dy/d*f*18:0;
+      ctx.fillStyle=f>0?`rgba(124,92,255,${.18+f*.6})`:"rgba(28,26,36,.09)";
+      ctx.beginPath();ctx.arc(p.x+ox,p.y+oy,1.4+f*2.4,0,7);ctx.fill()}
+    requestAnimationFrame(draw)}
+  if(!reduce)draw();
+})();
+
+/* knight's tour */
+(function knight(){
+  const board=document.getElementById("board"),cnt=document.getElementById("count"),msg=document.getElementById("gmsg");
+  const D=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];let pos,visited,step;
+  const sq=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const d=document.createElement("div");d.className="sq "+((r+c)%2?"d":"l");d.onclick=()=>hop(r,c);board.appendChild(d);sq.push(d)}
+  const ok=(r,c)=>r>=0&&r<8&&c>=0&&c<8&&!visited.has(r*8+c);
+  const moves=()=>D.map(([a,b])=>[pos[0]+a,pos[1]+b]).filter(([r,c])=>ok(r,c));
+  function render(){sq.forEach((d,i)=>{d.classList.remove("knight","move");if(visited.has(i)&&i!==pos[0]*8+pos[1]){d.classList.add("visited");d.textContent=visited.get(i)}else{d.classList.remove("visited");d.textContent=""}});
+    const k=sq[pos[0]*8+pos[1]];k.classList.add("knight");k.innerHTML="<span>♞</span>";
+    const m=moves();m.forEach(([r,c])=>sq[r*8+c].classList.add("move"));
+    cnt.textContent=visited.size;
+    if(visited.size===64){msg.innerHTML="🏆 Full tour! You're a legend.";burst(innerWidth/2,innerHeight/2,120)}
+    else if(!m.length){msg.innerHTML=`Stuck at <b>${visited.size}</b>/64. Try again!`}
+    else msg.innerHTML=`Squares visited: <b id="count">${visited.size}</b>/64`}
+  function hop(r,c){if(!moves().some(([a,b])=>a===r&&b===c))return;pos=[r,c];visited.set(r*8+c,++step);render();
+    const rc=sq[r*8+c].getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,8)}
+  function reset(){pos=[0,1];visited=new Map([[1,1]]);step=1;render()}
+  document.getElementById("reset").onclick=reset;reset();
+})();
+
+/* draggable chips with spring back */
+document.querySelectorAll(".chip").forEach(ch=>{
+  let sx,sy,dx=0,dy=0,drag=false;
+  ch.addEventListener("pointerdown",e=>{drag=true;sx=e.clientX;sy=e.clientY;ch.setPointerCapture(e.pointerId);ch.classList.add("dragging");ch.style.transition="none";ch.style.position="relative"});
+  ch.addEventListener("pointermove",e=>{if(!drag)return;dx=e.clientX-sx;dy=e.clientY-sy;ch.style.transform=`translate(${dx}px,${dy}px) rotate(${dx*.08}deg)`});
+  ch.addEventListener("pointerup",()=>{drag=false;ch.classList.remove("dragging");ch.style.transition="transform .7s cubic-bezier(.3,1.8,.5,1)";ch.style.transform="";});
+});
+
+/* confetti on click */
+const COLORS=["#ff6b4a","#7c5cff","#1fc8a9","#ffc43d"];
+function burst(x,y,n=24){if(reduce)return;for(let i=0;i<n;i++){const p=document.createElement("div");p.className="confetti";p.style.background=COLORS[i%4];p.style.left=x+"px";p.style.top=y+"px";document.body.appendChild(p);
+  const a=Math.random()*Math.PI*2,v=4+Math.random()*7;let vx=Math.cos(a)*v,vy=Math.sin(a)*v-5,px=x,py=y,rot=Math.random()*360,life=0;
+  (function f(){life++;vy+=.32;vx*=.98;px+=vx;py+=vy;rot+=vx*4;p.style.transform=`translate(${px-x}px,${py-y}px) rotate(${rot}deg)`;p.style.opacity=1-life/70;life<70?requestAnimationFrame(f):p.remove()})()}}
+addEventListener("click",e=>{if(e.target.closest("a,button,.sq,.chip,.game"))return;burst(e.clientX,e.clientY)});
+
+/* konami-ish easter egg: type "duck" */
+let buf="";addEventListener("keydown",e=>{buf=(buf+e.key).slice(-4).toLowerCase();if(buf==="duck"){for(let i=0;i<14;i++)setTimeout(()=>{const d=document.createElement("div");d.textContent="🦆";d.style.cssText=`position:fixed;left:-60px;top:${Math.random()*80+10}vh;font-size:${30+Math.random()*30}px;z-index:95;transition:transform ${3+Math.random()*2}s linear;pointer-events:none`;document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.style.transform=`translateX(${innerWidth+120}px)`));setTimeout(()=>d.remove(),6000)},i*180)}});
+</script>
+</body>
+</html>
