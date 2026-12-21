@@ -57,7 +57,7 @@
   section{max-width:1100px;margin:0 auto;padding:110px 24px}
 
   /* hero */
-  .hero{min-height:100vh;display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:center;padding-top:130px}
+  .hero{min-height:100vh;display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:center;padding-top:130px}
   @media(max-width:880px){.hero{grid-template-columns:1fr}}
   .hi{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;background:#fff;border:1px solid var(--line);border-radius:999px;font-size:.88rem;color:var(--muted)}
   .wave{display:inline-block;animation:wave 2.2s infinite;transform-origin:70% 70%}
@@ -78,22 +78,87 @@
   .btn.ghost{background:#fff}
   .btn.ghost:hover{background:var(--d)}
 
-  /* knight mini-game */
-  .game{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 20px 60px rgba(28,26,36,.08);transform:rotate(1.5deg);transition:transform .4s}
-  .game:hover{transform:rotate(0) scale(1.02)}
-  .game h3{font-size:1.05rem;display:flex;justify-content:space-between;align-items:center}
-  .game p{font-size:.86rem;color:var(--muted);margin:4px 0 12px}
-  .board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border-radius:12px;overflow:hidden;border:2px solid var(--ink)}
-  .sq{position:relative;display:grid;place-items:center;font-size:clamp(1rem,3.2vw,1.7rem);cursor:pointer;transition:background .2s;user-select:none}
+  /* play-the-bot panel */
+  .game{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 20px 60px rgba(28,26,36,.08);position:relative}
+  .game h3{font-size:1.35rem;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .game h3 .pill{font-family:Inter;font-size:.72rem;font-weight:600;padding:4px 10px;border-radius:999px;background:#ebe5ff;color:#5a3fd6;white-space:nowrap}
+  .game>p{font-size:.86rem;color:var(--muted);margin:4px 0 12px}
+  .boardwrap{position:relative}
+  .board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border-radius:12px;overflow:hidden;border:2px solid var(--ink);touch-action:manipulation}
+  .sq{position:relative;display:grid;place-items:center;cursor:pointer;user-select:none;-webkit-user-select:none}
   .sq.l{background:#f3ead9}.sq.d{background:#b9a6ff}
-  .sq.visited{background:var(--c)!important;color:#fff;font-size:.8rem;font-weight:700;font-family:"Space Grotesk"}
-  .sq.move::after{content:"";width:28%;height:28%;border-radius:50%;background:var(--a);animation:pulse 1.2s infinite}
-  @keyframes pulse{50%{transform:scale(1.4);opacity:.6}}
-  .sq.knight{background:var(--d)!important;font-size:clamp(1.3rem,4vw,2.1rem)}
-  .sq.knight span{animation:hop .45s cubic-bezier(.3,1.8,.5,1)}
-  @keyframes hop{from{transform:translateY(-30px) scale(.6)}}
-  .gstats{display:flex;justify-content:space-between;margin-top:12px;font-size:.85rem}
-  .gstats button{border:none;background:var(--ink);color:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:600}
+  .sq.last{box-shadow:inset 0 0 0 100px rgba(255,196,61,.55)}
+  .sq.sel{box-shadow:inset 0 0 0 100px rgba(31,200,169,.55)}
+  .sq.check{background:radial-gradient(circle,#ff6b4a 0,#ff6b4a88 45%,transparent 75%)!important}
+  .sq.dot::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(28,26,36,.25)}
+  .sq.ring::after{content:"";position:absolute;inset:6%;border-radius:50%;border:4px solid rgba(28,26,36,.25)}
+  .sq .coord{position:absolute;font-size:.6rem;font-weight:700;opacity:.55;pointer-events:none}
+  .sq .coord.f{right:3px;bottom:1px}.sq .coord.r{left:3px;top:1px}
+  .pc{font-size:clamp(1.55rem,4.6vw,2.6rem);line-height:1;pointer-events:none;transition:transform .15s}
+  .pc.w{color:#fff;-webkit-text-stroke:1.4px #1c1a24;paint-order:stroke fill;text-shadow:0 2px 0 rgba(28,26,36,.25)}
+  .pc.b{color:#1c1a24;text-shadow:0 2px 0 rgba(255,255,255,.35)}
+  .pc.pop{animation:pop .3s cubic-bezier(.3,1.8,.5,1)}
+  @keyframes pop{from{transform:scale(.4) translateY(-12px)}}
+  .overlay{position:absolute;inset:0;border-radius:12px;background:rgba(251,248,243,.86);backdrop-filter:blur(3px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;z-index:3}
+  .overlay h4{font-family:"Space Grotesk";font-size:1.5rem}
+  .overlay .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .overlay button,.ctrl button{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:600;font-family:inherit;transition:transform .15s,background .15s}
+  .overlay button:hover,.ctrl button:hover{background:var(--d);transform:translateY(-2px)}
+  .overlay button.main{background:var(--ink);color:#fff;box-shadow:4px 4px 0 var(--a)}
+  .bar{width:80%;height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b));transition:width .2s}
+  .small{font-size:.78rem;color:var(--muted)}
+  .ctrl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-size:.88rem}
+  .ctrl button{padding:5px 12px;font-size:.8rem}
+  #status b{font-family:"Space Grotesk"}
+  .thinking{display:inline-flex;gap:3px;vertical-align:middle}
+  .thinking i{width:6px;height:6px;border-radius:50%;background:var(--b);animation:bounce 1s infinite}
+  .thinking i:nth-child(2){animation-delay:.15s}.thinking i:nth-child(3){animation-delay:.3s}
+  @keyframes bounce{50%{transform:translateY(-6px)}}
+  .brain{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line);font-size:.8rem}
+  .brain .hd{display:flex;justify-content:space-between;color:var(--muted);margin-bottom:6px;font-weight:600}
+  .guess{display:grid;grid-template-columns:52px 1fr 40px;align-items:center;gap:8px;margin:3px 0}
+  .guess b{font-family:"Space Grotesk"}
+  .guess .g{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+  .guess .g i{display:block;height:100%;background:var(--b);transition:width .5s}
+  .guess.picked b{color:var(--a)}
+  .guess.picked .g i{background:var(--a)}
+  .verdict{margin-top:6px;color:var(--muted)}
+
+  /* how I built it */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;counter-reset:step}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;position:relative;transition:transform .3s,box-shadow .3s}
+  .step:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 20px 50px rgba(28,26,36,.1)}
+  .step .n{font-family:"Space Grotesk";font-weight:700;font-size:.8rem;color:#fff;background:var(--ink);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;margin-bottom:12px}
+  .step h3{font-size:1.2rem;margin-bottom:6px}
+  .step p{color:var(--muted);font-size:.92rem}
+  .pipeline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 30px;font-family:"Space Grotesk";font-weight:600;font-size:.9rem}
+  .pipeline span{padding:8px 14px;border-radius:999px;background:#fff;border:2px solid var(--ink)}
+  .pipeline em{font-style:normal;color:var(--a);font-size:1.2rem}
+  .versions{margin-top:50px;position:relative;padding-left:34px}
+  .versions::before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:3px;border-radius:3px;background:linear-gradient(var(--a),var(--b),var(--c))}
+  .ver{position:relative;margin-bottom:26px}
+  .ver::before{content:"";position:absolute;left:-30px;top:4px;width:17px;height:17px;border-radius:50%;background:#fff;border:3px solid var(--ink)}
+  .ver h4{font-family:"Space Grotesk";font-size:1.15rem}
+  .ver h4 small{font-family:Inter;font-weight:500;color:var(--muted);font-size:.85rem;margin-left:6px}
+  .ver p{color:#3d3a48;max-width:720px}
+
+  /* why it's impressive */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px}
+  .stat{background:var(--card);border:2px solid var(--ink);border-radius:var(--radius);padding:22px;box-shadow:6px 6px 0 var(--c);transition:transform .25s,box-shadow .25s}
+  .stat:nth-child(2){box-shadow:6px 6px 0 var(--a)}.stat:nth-child(3){box-shadow:6px 6px 0 var(--d)}.stat:nth-child(4){box-shadow:6px 6px 0 var(--b)}
+  .stat:hover{transform:translate(-3px,-3px);box-shadow:10px 10px 0 var(--ink)}
+  .stat .big{font-family:"Space Grotesk";font-weight:700;font-size:2.6rem;line-height:1}
+  .stat .lbl{font-weight:600;margin:6px 0 6px}
+  .stat p{color:var(--muted);font-size:.86rem}
+  .compare{margin-top:34px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+  .vs{padding:20px;border-radius:var(--radius);background:rgba(255,255,255,.7);border:1px solid var(--line)}
+  .vs h4{font-family:"Space Grotesk";font-size:1.05rem;margin-bottom:10px}
+  .vsrow{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center;margin:8px 0;font-size:.82rem}
+  .vsrow .track{height:12px;border-radius:999px;background:var(--line);overflow:hidden}
+  .vsrow .track i{display:block;height:100%;width:0;border-radius:999px;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+  .vs.in .track i{width:var(--w)}
+  .vs .note{font-size:.76rem;color:var(--muted);margin-top:8px}
 
   /* marquee */
   .marquee{overflow:hidden;border-block:2px solid var(--ink);background:var(--d);transform:rotate(-1.5deg);margin:20px -20px}
@@ -186,11 +251,66 @@
     </div>
   </div>
 
-  <div class="game reveal">
-    <h3>Knight's tour <span>♞</span></h3>
-    <p>Click a glowing square to hop. Can you visit all 64 squares without landing on one twice?</p>
-    <div class="board" id="board"></div>
-    <div class="gstats"><span id="gmsg">Squares visited: <b id="count">1</b>/64</span><button id="reset">Reset</button></div>
+  <div class="game reveal" id="play">
+    <h3>Can you beat my bot? <span class="pill">runs in your browser</span></h3>
+    <p>A neural network I trained on grandmaster games, plus a search that looks 4 moves ahead. Click a piece, then click where it goes.</p>
+    <div class="boardwrap">
+      <div class="board" id="board"></div>
+      <div class="overlay" id="overlay">
+        <h4>Ready to play? ♞</h4>
+        <div class="small">Pick your side. The bot's brain is a 28 MB download.</div>
+        <div class="row">
+          <button class="main" data-side="w">Play White</button>
+          <button data-side="b">Play Black</button>
+          <button data-side="r">Random</button>
+        </div>
+      </div>
+    </div>
+    <div class="ctrl"><span id="status">Your move.</span><span><button id="undo">Undo</button> <button id="newgame">New game</button></span></div>
+    <div class="brain" id="brain">
+      <div class="hd"><span>🧠 Bot's thinking</span><span id="evalTxt">–</span></div>
+      <div id="guesses"><div class="small">Its top 3 instincts and the move it picks will show up here.</div></div>
+      <div class="verdict small" id="verdict"></div>
+    </div>
+  </div>
+</section>
+
+<section id="howbuilt">
+  <div class="eyebrow reveal">How I built it</div>
+  <h2 class="reveal">I wanted to understand how<br>machine learning actually works.</h2>
+  <div class="pipeline reveal"><span>♟ Grandmaster games</span><em>→</em><span>16×8×8 tensors</span><em>→</em><span>Neural network</span><em>→</em><span>Alpha-beta search</span><em>→</em><span>Move</span></div>
+  <div class="steps">
+    <div class="step reveal"><div class="n">1</div><h3>Data</h3><p>I pulled grandmaster games from chess.com. Every position is one training example: the board, plus the move the grandmaster actually played.</p></div>
+    <div class="step reveal"><div class="n">2</div><h3>Encoding</h3><p>Each board becomes a 16×8×8 array: an 8×8 grid for every piece type and color, plus layers for whose turn it is, castling rights and en passant. Each move maps to one of 1,792 slots the network can score.</p></div>
+    <div class="step reveal"><div class="n">3</div><h3>Training</h3><p>A convolutional neural network with 6 residual blocks (the same idea AlphaZero uses) learns to predict the grandmaster's move through supervised learning in PyTorch.</p></div>
+    <div class="step reveal"><div class="n">4</div><h3>Picking a move</h3><p>The network suggests moves that look good. Then an alpha-beta search looks a few moves ahead and scores positions by material and piece placement. When moves score about the same, the network breaks the tie.</p></div>
+  </div>
+
+  <div class="versions">
+    <div class="ver reveal"><h4>v1 <small>network only</small></h4><p>It played openings well, but it never calculated ahead, so it blundered pieces and missed checkmates.</p></div>
+    <div class="ver reveal"><h4>v2 <small>a smaller, smarter output</small></h4><p>The network was scoring 8,192 possible moves, and about 78% of them can never be played by any piece (like a1 to c4). Cutting to 1,792 shrank the model from 40.7M to 27.6M parameters, lowered validation loss, and cut training time by about 20%.</p></div>
+    <div class="ver reveal"><h4>v3 <small>better training</small></h4><p>I split the validation set by game so near-identical positions can't leak between training and validation, added early stopping, and fed it fewer openings and more middlegames and endgames, since openings are the easy part to memorize.</p></div>
+  </div>
+</section>
+
+<section id="impressive">
+  <div class="eyebrow reveal">Why it's impressive</div>
+  <h2 class="reveal">Tiny brain.<br>Shallow search. Still strong.</h2>
+  <div class="stats">
+    <div class="stat reveal"><div class="big"><span class="count" data-to="27.6" data-dec="1">0</span>M</div><div class="lbl">parameters</div><p>Small enough to run right here in your browser tab, with no server.</p></div>
+    <div class="stat reveal"><div class="big">k=<span class="count" data-to="4">0</span></div><div class="lbl">search depth</div><p>It looks only 4 moves ahead (plus captures). The network's instincts do the rest.</p></div>
+    <div class="stat reveal"><div class="big">~<span class="count" data-to="100">0</span>K</div><div class="lbl">training positions</div><p>Learned from about 100,000 grandmaster positions, trained on my MacBook.</p></div>
+    <div class="stat reveal"><div class="big">~<span class="count" data-to="2100">0</span></div><div class="lbl">Lichess rating</div><p>Plays at roughly 2100 on Lichess, stronger than most players on the site.</p></div>
+  </div>
+  <div class="compare">
+    <div class="vs reveal"><h4>Training data</h4>
+      <div class="vsrow"><span>My bot</span><div class="track"><i style="--w:2%;background:var(--a)"></i></div></div>
+      <div class="vsrow"><span>Leela Zero</span><div class="track"><i style="--w:100%;background:var(--ink)"></i></div></div>
+      <div class="note">~100K positions vs. hundreds of millions of self-play games. (Bar not to scale. Mine would be invisible.)</div></div>
+    <div class="vs reveal"><h4>Positions searched per second</h4>
+      <div class="vsrow"><span>My bot</span><div class="track"><i style="--w:2%;background:var(--a)"></i></div></div>
+      <div class="vsrow"><span>Stockfish</span><div class="track"><i style="--w:100%;background:var(--ink)"></i></div></div>
+      <div class="note">Tens of thousands vs. tens of millions. (Also not to scale.)</div></div>
   </div>
 </section>
 
@@ -222,13 +342,13 @@
     </div>
 
     <!-- ============ Chess bot (set LICHESS_BOT below) ============ -->
-    <a class="card tilt reveal" id="chesscard" href="https://github.com/zanderrjohnson-CS/ChessGame" target="_blank" rel="noopener" style="--glow:rgba(124,92,255,.2)">
+    <a class="card tilt reveal" id="chesscard" href="#top" style="--glow:rgba(124,92,255,.2)">
       <span class="status live">Play it</span>
       <div class="icon" style="background:#ebe5ff">♞</div>
       <h3>Chess bot on Lichess</h3>
-      <p>A PyTorch policy network trained on grandmaster games, paired with alpha-beta search to double-check its instincts. Challenge it to a game on Lichess.</p>
+      <p>A PyTorch policy network trained on grandmaster games, paired with alpha-beta search to double-check its instincts. Play it at the top of this page.</p>
       <div class="tags"><span class="tag">PyTorch</span><span class="tag">Neural net</span><span class="tag">Alpha-beta</span></div>
-      <div class="go"><span id="chesslabel">Challenge it on Lichess</span> <span class="arrow">→</span></div>
+      <div class="go"><span id="chesslabel">Play it at the top of this page</span> <span class="arrow">→</span></div>
     </a>
   </div>
 
@@ -246,7 +366,7 @@
       <h2 class="reveal">I like building<br>things people use.</h2>
     </div>
     <div class="reveal">
-      <p>I'm a computer science student at the University of Oregon. I like shipping real products, from tools for vending operators to machine learning projects like a chess bot you can play against.</p>
+      <p>I study computer science and math at the University of Oregon. I like shipping real products, from tools for vending operators to machine learning projects like a chess bot you can play against.</p>
       <p>Lately I've been working on web apps, data pipelines, and neural networks.</p>
       <div class="stack" id="stack">
         <span class="chip">Python</span><span class="chip">PyTorch</span><span class="chip">JavaScript</span><span class="chip">React</span><span class="chip">FastAPI</span><span class="chip">SQL</span><span class="chip">Selenium</span><span class="chip">C</span>
@@ -262,24 +382,24 @@
   <a class="big-link reveal" href="https://github.com/zanderrjohnson-CS" target="_blank" rel="noopener">@zanderrjohnson-CS ↗</a>
   <div class="socials reveal">
     <a class="btn ghost magnetic" href="https://github.com/zanderrjohnson-CS" target="_blank" rel="noopener">GitHub</a>
+    <a class="btn ghost magnetic" href="https://www.linkedin.com/in/zander-johnson-65108838b/" target="_blank" rel="noopener">LinkedIn</a>
     <a class="btn ghost magnetic" id="lichesslink" href="https://lichess.org" target="_blank" rel="noopener">Lichess</a>
   </div>
 </section>
 
 <footer>Made by Zander · Click anywhere for confetti 🎉</footer>
 
+<script src="bot/chess.js"></script>
 <script>
 /* ============ EDIT ME ============ */
 const LICHESS_BOT = "";   // e.g. "ZanderBot" -> links to https://lichess.org/@/ZanderBot
-const ROLES = ["CS student at the University of Oregon","building <b>VendHub</b>","training a <b>chess bot</b> 🤖♞","shipping <b>Shift</b> soon 🏡"];
+const ROLES = ["CS + Math at the University of Oregon","building <b>VendHub</b>","training a <b>chess bot</b> 🤖♞","shipping <b>Shift</b> soon 🏡"];
 const MARQUEE = ["VendHub","✦","Shift","✦","Chess bot","✦","PyTorch","✦","Web apps","✦","Go Ducks","✦"];
 
 /* lichess links */
 if (LICHESS_BOT) {
   const url = "https://lichess.org/@/" + LICHESS_BOT;
-  document.getElementById("chesscard").href = url;
   document.getElementById("lichesslink").href = url;
-  document.getElementById("chesslabel").textContent = "lichess.org/@/" + LICHESS_BOT;
 }
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -359,25 +479,155 @@ document.querySelectorAll(".magnetic").forEach(b=>{
   if(!reduce)draw();
 })();
 
-/* knight's tour */
-(function knight(){
-  const board=document.getElementById("board"),cnt=document.getElementById("count"),msg=document.getElementById("gmsg");
-  const D=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];let pos,visited,step;
-  const sq=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const d=document.createElement("div");d.className="sq "+((r+c)%2?"d":"l");d.onclick=()=>hop(r,c);board.appendChild(d);sq.push(d)}
-  const ok=(r,c)=>r>=0&&r<8&&c>=0&&c<8&&!visited.has(r*8+c);
-  const moves=()=>D.map(([a,b])=>[pos[0]+a,pos[1]+b]).filter(([r,c])=>ok(r,c));
-  function render(){sq.forEach((d,i)=>{d.classList.remove("knight","move");if(visited.has(i)&&i!==pos[0]*8+pos[1]){d.classList.add("visited");d.textContent=visited.get(i)}else{d.classList.remove("visited");d.textContent=""}});
-    const k=sq[pos[0]*8+pos[1]];k.classList.add("knight");k.innerHTML="<span>♞</span>";
-    const m=moves();m.forEach(([r,c])=>sq[r*8+c].classList.add("move"));
-    cnt.textContent=visited.size;
-    if(visited.size===64){msg.innerHTML="🏆 Full tour! You're a legend.";burst(innerWidth/2,innerHeight/2,120)}
-    else if(!m.length){msg.innerHTML=`Stuck at <b>${visited.size}</b>/64. Try again!`}
-    else msg.innerHTML=`Squares visited: <b id="count">${visited.size}</b>/64`}
-  function hop(r,c){if(!moves().some(([a,b])=>a===r&&b===c))return;pos=[r,c];visited.set(r*8+c,++step);render();
-    const rc=sq[r*8+c].getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,8)}
-  function reset(){pos=[0,1];visited=new Map([[1,1]]);step=1;render()}
-  document.getElementById("reset").onclick=reset;reset();
+/* ============ play the chess bot ============ */
+(function playBot(){
+  const boardEl=document.getElementById("board"),overlay=document.getElementById("overlay"),statusEl=document.getElementById("status");
+  const guessesEl=document.getElementById("guesses"),verdictEl=document.getElementById("verdict"),evalEl=document.getElementById("evalTxt");
+  const GLYPH={k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
+  const FILES="abcdefgh";
+  let game=new Chess(),you="w",sel=null,last=null,worker=null,ready=false,thinking=false,reqId=0,started=false;
+
+  const sqs={};
+  function build(){
+    boardEl.innerHTML="";
+    for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+      const file=you==="w"?c:7-c,rank=you==="w"?7-r:r;
+      const name=FILES[file]+(rank+1);
+      const d=document.createElement("div");
+      d.className="sq "+((file+rank)%2?"l":"d");
+      d.dataset.sq=name;
+      if(r===7)d.insertAdjacentHTML("beforeend",`<span class="coord f">${FILES[file]}</span>`);
+      if(c===0)d.insertAdjacentHTML("beforeend",`<span class="coord r">${rank+1}</span>`);
+      d.addEventListener("click",()=>clickSq(name));
+      boardEl.appendChild(d);sqs[name]=d;
+    }
+  }
+  function render(popSq){
+    const targets=sel?game.moves({square:sel,verbose:true}):[];
+    const checkSq=game.in_check()?findKing(game.turn()):null;
+    for(const name in sqs){
+      const d=sqs[name],pc=game.get(name);
+      d.classList.toggle("sel",name===sel);
+      d.classList.toggle("last",!!last&&(name===last.from||name===last.to));
+      d.classList.toggle("check",name===checkSq);
+      const t=targets.find(m=>m.to===name);
+      d.classList.toggle("dot",!!t&&!t.captured);
+      d.classList.toggle("ring",!!t&&!!t.captured);
+      let span=d.querySelector(".pc");
+      if(pc){
+        if(!span){span=document.createElement("span");d.prepend(span)}
+        span.className="pc "+pc.color+(name===popSq?" pop":"");
+        span.textContent=GLYPH[pc.type];
+      }else if(span)span.remove();
+    }
+  }
+  function findKing(color){for(const n in sqs){const p=game.get(n);if(p&&p.type==="k"&&p.color===color)return n}}
+
+  function clickSq(name){
+    if(!started||thinking||game.game_over()||game.turn()!==you)return;
+    const pc=game.get(name);
+    if(sel){
+      const mv=game.moves({square:sel,verbose:true}).find(m=>m.to===name);
+      if(mv){
+        game.move({from:sel,to:name,promotion:"q"});
+        last={from:sel,to:name};sel=null;render(name);
+        afterMove();return;
+      }
+    }
+    sel=pc&&pc.color===you&&name!==sel?name:null;
+    render();
+  }
+
+  const posKeys=()=>{ // positions so far, for spotting repetition draws
+    const g=new Chess(),keys=[g.fen().split(" ").slice(0,4).join(" ")];
+    for(const m of game.history({verbose:true})){g.move(m);keys.push(g.fen().split(" ").slice(0,4).join(" "))}
+    keys.pop();return keys;
+  };
+
+  function afterMove(){
+    if(checkEnd())return;
+    if(game.turn()!==you)botMove();
+    else statusEl.innerHTML="Your move.";
+  }
+  function checkEnd(){
+    if(!game.game_over())return false;
+    let msg;
+    if(game.in_checkmate()){
+      const youWon=game.turn()!==you;
+      msg=youWon?"🏆 <b>Checkmate. You beat my bot!</b> Respect.":"♚ <b>Checkmate.</b> The bot wins this one.";
+      if(youWon)burst(innerWidth/2,innerHeight/3,140);
+    }else msg="🤝 <b>Draw.</b> "+(game.in_stalemate()?"Stalemate.":game.in_threefold_repetition()?"Threefold repetition.":game.insufficient_material()?"Not enough material.":"Fifty-move rule.");
+    statusEl.innerHTML=msg+" ";
+    return true;
+  }
+
+  function botMove(){
+    thinking=true;
+    statusEl.innerHTML='Bot is thinking <span class="thinking"><i></i><i></i><i></i></span>';
+    worker.postMessage({type:"move",id:++reqId,fen:game.fen(),history:posKeys()});
+  }
+
+  function showBrain(r){
+    guessesEl.innerHTML=r.top.map(g=>`<div class="guess${g.san===r.san?" picked":""}"><b>${g.san}</b><div class="g"><i style="width:0"></i></div><span>${Math.round(g.p*100)}%</span></div>`).join("");
+    requestAnimationFrame(()=>guessesEl.querySelectorAll(".g i").forEach((el,i)=>el.style.width=Math.max(2,r.top[i].p*100)+"%"));
+    const mate=Math.abs(r.score)>=99000;
+    const pawns=(r.score/100);
+    evalEl.textContent=mate?(r.score>0?"bot sees mate 😈":"bot sees it's lost 😬"):(pawns>=0?"+":"")+pawns.toFixed(2)+" for the bot";
+    const instinct=r.policyRank===1?"went with its #1 instinct":`overruled its instincts (its #${r.policyRank} idea)`;
+    verdictEl.textContent=`Played ${r.san}: ${instinct} after searching ${r.nodes.toLocaleString()} positions, ${r.depth} moves deep.`;
+  }
+
+  function startWorker(){
+    worker=new Worker("bot/engine.js");
+    worker.onmessage=e=>{
+      const d=e.data;
+      if(d.type==="progress"){const b=overlay.querySelector(".bar i");if(b)b.style.width=(d.value*100)+"%"}
+      else if(d.type==="ready"){ready=true;overlay.style.display="none";begin()}
+      else if(d.type==="move"){
+        if(d.id!==reqId)return; // stale answer from an undone position
+        thinking=false;
+        game.move(d.move);last={from:d.move.from,to:d.move.to};render(d.move.to);showBrain(d);
+        afterMove();
+      }else if(d.type==="error"){thinking=false;overlay.style.display="flex";overlay.innerHTML=`<h4>Oops 😵</h4><div class="small">The bot couldn't load (${d.message}). Try refreshing.</div>`}
+    };
+    worker.postMessage({type:"init"});
+  }
+
+  function begin(){
+    started=true;game=new Chess();sel=null;last=null;build();render();
+    guessesEl.innerHTML='<div class="small">Its top 3 instincts and the move it picks will show up here.</div>';verdictEl.textContent="";evalEl.textContent="–";
+    if(you==="b")botMove();else statusEl.innerHTML="Your move. You're White.";
+  }
+
+  overlay.addEventListener("click",e=>{
+    const b=e.target.closest("button[data-side]");if(!b)return;
+    you=b.dataset.side==="r"?(Math.random()<.5?"w":"b"):b.dataset.side;
+    if(ready){overlay.style.display="none";begin();return}
+    overlay.innerHTML='<h4>Waking up the bot…</h4><div class="bar"><i></i></div><div class="small">Downloading 27.6M parameters</div>';
+    build();render();startWorker();
+  });
+  document.getElementById("newgame").onclick=()=>{
+    reqId++;thinking=false;
+    overlay.style.display="flex";
+    overlay.innerHTML='<h4>New game ♞</h4><div class="row"><button class="main" data-side="w">Play White</button><button data-side="b">Play Black</button><button data-side="r">Random</button></div>';
+  };
+  document.getElementById("undo").onclick=()=>{
+    if(!started)return;
+    reqId++;thinking=false;
+    game.undo();if(game.turn()!==you)game.undo();
+    sel=null;const h=game.history({verbose:true});last=h.length?h[h.length-1]:null;render();
+    if(game.turn()!==you&&!game.game_over())botMove();else statusEl.innerHTML="Your move.";
+  };
+  build();render();
 })();
+
+/* count-up numbers */
+const countIO=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;countIO.unobserve(e.target);
+  const el=e.target,to=+el.dataset.to,dec=+(el.dataset.dec||0),t0=performance.now(),dur=1400;
+  (function f(t){const k=Math.min(1,(t-t0)/dur),v=to*(1-Math.pow(1-k,3));el.textContent=dec?v.toFixed(dec):Math.round(v).toLocaleString();if(k<1)requestAnimationFrame(f)})(t0);
+}),{threshold:.5});
+document.querySelectorAll(".count").forEach(el=>countIO.observe(el));
 
 /* draggable chips with spring back */
 document.querySelectorAll(".chip").forEach(ch=>{
@@ -392,7 +642,7 @@ const COLORS=["#ff6b4a","#7c5cff","#1fc8a9","#ffc43d"];
 function burst(x,y,n=24){if(reduce)return;for(let i=0;i<n;i++){const p=document.createElement("div");p.className="confetti";p.style.background=COLORS[i%4];p.style.left=x+"px";p.style.top=y+"px";document.body.appendChild(p);
   const a=Math.random()*Math.PI*2,v=4+Math.random()*7;let vx=Math.cos(a)*v,vy=Math.sin(a)*v-5,px=x,py=y,rot=Math.random()*360,life=0;
   (function f(){life++;vy+=.32;vx*=.98;px+=vx;py+=vy;rot+=vx*4;p.style.transform=`translate(${px-x}px,${py-y}px) rotate(${rot}deg)`;p.style.opacity=1-life/70;life<70?requestAnimationFrame(f):p.remove()})()}}
-addEventListener("click",e=>{if(e.target.closest("a,button,.sq,.chip,.game"))return;burst(e.clientX,e.clientY)});
+addEventListener("click",e=>{if(e.target.closest("a,button,.sq,.chip,.game,.stat,.step"))return;burst(e.clientX,e.clientY)});
 
 /* konami-ish easter egg: type "duck" */
 let buf="";addEventListener("keydown",e=>{buf=(buf+e.key).slice(-4).toLowerCase();if(buf==="duck"){for(let i=0;i<14;i++)setTimeout(()=>{const d=document.createElement("div");d.textContent="🦆";d.style.cssText=`position:fixed;left:-60px;top:${Math.random()*80+10}vh;font-size:${30+Math.random()*30}px;z-index:95;transition:transform ${3+Math.random()*2}s linear;pointer-events:none`;document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.style.transform=`translateX(${innerWidth+120}px)`));setTimeout(()=>d.remove(),6000)},i*180)}});
