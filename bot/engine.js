@@ -23,28 +23,34 @@ const TIE_MARGIN = 25;
 /* ------------------------------------------------------------------ */
 let NET = null;
 
-async function fetchWithProgress(url, onProgress) {
+// Streams a file and reports progress against its known decoded size.
+// (Content-Length can't be used: GitHub Pages gzips responses, so it is the compressed size.)
+async function fetchWithProgress(url, expectedBytes, onProgress) {
   const res = await fetch(url);
   if (!res.ok) throw new Error("Could not load " + url);
-  const total = +res.headers.get("content-length") || 0;
-  if (!res.body || !total) return new Uint8Array(await res.arrayBuffer());
-  const out = new Uint8Array(total);
-  const reader = res.body.getReader();
+  if (!res.body) return new Uint8Array(await res.arrayBuffer());
+  const chunks = [];
   let got = 0;
+  const reader = res.body.getReader();
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
-    out.set(value, got);
+    chunks.push(value);
     got += value.length;
-    onProgress(got / total);
+    onProgress(Math.min(1, got / expectedBytes));
   }
-  return got === total ? out : out.slice(0, got);
+  const out = new Uint8Array(got);
+  let o = 0;
+  for (const c of chunks) { out.set(c, o); o += c.length; }
+  return out;
 }
 
 async function loadNet() {
   const meta = await (await fetch("model.json")).json();
   const scales = new Float32Array(await (await fetch("scales.f32")).arrayBuffer());
-  const raw = await fetchWithProgress("weights.i8", p => postMessage({ type: "progress", value: p }));
+  const lastL = meta.layers[meta.layers.length - 1];
+  const raw = await fetchWithProgress("weights.i8", lastL.q + lastL.out * lastL.inp, p => postMessage({ type: "progress", value: p }));
+  if (raw.length !== lastL.q + lastL.out * lastL.inp) throw new Error("weights file is incomplete");
   const w = new Int8Array(raw.buffer, raw.byteOffset, raw.byteLength);
   const layers = {};
   for (const L of meta.layers) {

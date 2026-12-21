@@ -578,7 +578,7 @@ document.querySelectorAll(".magnetic").forEach(b=>{
   }
 
   function startWorker(){
-    worker=new Worker("bot/engine.js");
+    worker=new Worker("bot/engine.js?v=3");
     worker.onmessage=e=>{
       const d=e.data;
       if(d.type==="progress"){const b=overlay.querySelector(".bar i");if(b)b.style.width=(d.value*100)+"%"}
