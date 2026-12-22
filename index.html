@@ -189,6 +189,13 @@
   .close{position:absolute;top:14px;right:14px;z-index:5;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:1.1rem;line-height:1;color:var(--muted)}
   .close:hover{color:var(--ink);background:var(--alt)}
   dialog#playDialog .game h3{padding-right:44px}
+  .sub{font-size:.74rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-top:18px}
+  .feature h3 .org{font-weight:500;color:var(--muted)}
+  .feature + .entries,.feature + .feature{margin-top:0}
+  #experience .entries{margin-top:8px}
+  .skillgroups{display:grid;gap:22px}
+  .skillgroups h4{font-size:.9rem;margin-bottom:2px}
+  .skillgroups .tags{margin-top:8px}
   footer{font-size:.85rem;color:var(--faint);max-width:440px}
 </style>
 </head>
@@ -197,14 +204,14 @@
   <header class="side">
     <div>
       <h1><a href="#">Zander Johnson</a></h1>
-      <div class="title">Computer Science &amp; Mathematics<br>University of Oregon</div>
-      <p class="tagline">I build AI tools, web platforms, and machine learning systems that people actually use.</p>
+      <div class="title">Computer Science, ML/AI concentration<br>University of Oregon, Clark Honors College</div>
+      <p class="tagline">Software engineer and ML student building AI-powered tools for real businesses and research.</p>
       <nav>
         <ul class="toc">
           <li><a href="#about">About</a></li>
-          <li><a href="#projects">Projects</a></li>
           <li><a href="#experience">Experience</a></li>
-          <li><a href="#more">Other work</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#skills">Skills</a></li>
         </ul>
       </nav>
     </div>
@@ -220,13 +227,25 @@
   <main>
     <section id="about" class="about">
       <h2>About</h2>
-      <p>I study computer science and mathematics at the University of Oregon. I'm most interested in AI, software engineering, and data analysis, and I like taking a project all the way from an idea to something people use.</p>
-      <p>Most recently I was an AI Engineering Intern at Modern-Amenities, building AI agents, analytics dashboards, and sales tooling. I've also worked on web products including <a href="https://www.vendhubhq.com/" target="_blank" rel="noopener">VendHub</a> and <a href="https://shift-vacation-rentals-test.vercel.app/" target="_blank" rel="noopener">Shift Vacation Rentals</a>.</p>
-      <p>On the side, I trained a neural-network chess engine on grandmaster games. You can play it in the projects section below.</p>
+      <p>I'm a computer science student in the Robert D. Clark Honors College at the University of Oregon, specializing in machine learning, artificial intelligence, and software engineering.</p>
+      <p>I like designing tools that use AI to solve real problems, from production software for sales and operations teams to research on how ecological niches relate to the spread of infectious disease. Outside of coursework, I'm usually building a side project, learning a new technology, or playing sports.</p>
     </section>
 
-    <section id="projects">
-      <h2>Featured projects</h2>
+    <section id="education">
+      <h2>Education</h2>
+      <ol class="entries">
+        <li class="entry">
+          <div class="when">Expected Jun 2027</div>
+          <div>
+            <h3>University of Oregon <span class="org">· Robert D. Clark Honors College</span></h3>
+            <p>B.S. in Computer Science, concentration in Machine Learning, AI &amp; Data Science. Minor in Mathematics.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section id="experience">
+      <h2>Experience</h2>
 
       <article class="feature">
         <div class="media browser" aria-hidden="true">
@@ -238,22 +257,23 @@
           </div>
         </div>
         <div class="body">
-          <div class="kicker">Web platform · Modern-Amenities</div>
-          <h3><a href="https://www.vendhubhq.com/" target="_blank" rel="noopener">VendHub<span class="arrow">↗</span></a></h3>
-          <p>VendHub is an operating system for unattended retail from Modern-Amenities, where I was an AI Engineering Intern. It gives vending operators one account for everything from finding a location to restocking a machine.</p>
+          <div class="kicker">Jun – Sep 2026 · Eugene, OR</div>
+          <h3>Intern Software Engineer <span class="org">· Modern Amenities</span></h3>
+          <p>Worked on a five-engineer team across Modern Amenities' products, including <a href="https://www.vendhubhq.com/" target="_blank" rel="noopener">VendHub</a> for vending operators and internal tools for the sales team.</p>
+          <div class="sub">Skills I developed</div>
           <ul class="points">
-            <li><b>Leads and routes:</b> businesses asking for vending service and routes for sale, with the numbers shown up front.</li>
-            <li><b>VendScout:</b> search any ZIP code for locations worth pitching, mock up a machine in the space, and track the sales pipeline and contracts.</li>
-            <li><b>VendLytics:</b> sales from every connected machine in one dashboard, with integrations for 365 Retail Markets, Nayax, Sandstar, and HaHa.</li>
-            <li><b>Equipment, Pantry, and VendMedia:</b> compare machines side by side, order stock with rebates, and earn ad revenue from machine screens.</li>
+            <li><b>System design and ownership.</b> Architected a greenfield CRM for a 20-person sales team, with ML-powered lead scoring and show-rate prediction, while keeping every function of the legacy system working.</li>
+            <li><b>Data engineering.</b> Wrote ETL scripts with field mapping, deduplication, and backdated timestamps to migrate 50,000+ records with zero data loss.</li>
+            <li><b>Product thinking and UX research.</b> Benchmarked the company's e-commerce platform for vending machines against about 10 high-ticket retail sites, and built a lead generation tool that finds, enriches, and contacts prospective locations.</li>
+            <li><b>Security and team workflow.</b> Built authentication and role-based access control with an admin portal across all products, and shipped through daily standups, Jira, GitHub PRs with CodeRabbit review, and dev/staging/prod deploys on Vercel and Railway.</li>
           </ul>
           <div class="facts">
-            <div><b>6</b><span>product modules</span></div>
-            <div><b>4</b><span>machine integrations</span></div>
-            <div><b>Next.js</b><span>web app</span></div>
-            <div><b>Free</b><span>tier + membership</span></div>
+            <div><b>~10%</b><span>higher close rate</span></div>
+            <div><b>~20%</b><span>higher sales conversion</span></div>
+            <div><b>300+</b><span>customers on lead tool</span></div>
+            <div><b>100+</b><span>issues fixed within 48 hrs</span></div>
           </div>
-          <div class="tags"><span class="tag">Next.js</span><span class="tag">Dashboards</span><span class="tag">Integrations</span><span class="tag">Marketplace</span></div>
+          <div class="tags"><span class="tag">System design</span><span class="tag">ETL</span><span class="tag">Auth &amp; RBAC</span><span class="tag">UX research</span><span class="tag">Vercel</span><span class="tag">Railway</span><span class="tag">Jira</span></div>
           <div class="links"><a class="btn primary" href="https://www.vendhubhq.com/" target="_blank" rel="noopener">Visit VendHub ↗</a></div>
         </div>
       </article>
@@ -268,39 +288,82 @@
           </div>
         </div>
         <div class="body">
-          <div class="kicker">Website · Hospitality</div>
-          <h3><a href="https://shift-vacation-rentals-test.vercel.app/" target="_blank" rel="noopener">Shift Vacation Rentals<span class="arrow">↗</span></a></h3>
-          <p>A new website for Shift Vacation Rentals, a Portland business renting eco-modern homes in two of Portland's most walkable neighborhoods. The site helps groups compare houses and book with confidence.</p>
+          <div class="kicker">Dec 2026 · Contract</div>
+          <h3>Software Developer <span class="org">· Shift Vacation Rentals</span></h3>
+          <p>Built a new website from scratch for a Portland vacation rental business with six rentals across two neighborhoods, working directly with the owners as a contractor.</p>
+          <div class="sub">Skills I developed</div>
           <ul class="points">
-            <li><b>Listings:</b> six ways to stay across two properties, each with its own page showing bedrooms, baths, and how many guests it sleeps.</li>
-            <li><b>Social proof:</b> a reviews section with guest stories, a 5.0 average across 62 reviews, and a form for new reviews.</li>
-            <li><b>Trip planning:</b> neighborhood guides with guest discounts, FAQs on check-in, parking, pets, and cancellations, and a blog.</li>
-            <li><b>Booking and community:</b> direct booking through Lodgix, an Instagram feed, a mailing list, and the owners' Refugee Dinners program.</li>
+            <li><b>Client work.</b> Worked directly with the owners as a contractor, translating what their business needed into a working website.</li>
+            <li><b>Competitive research.</b> Analyzed competitors' websites to decide what the new site needed and how to present the rentals.</li>
+            <li><b>Building for non-technical users.</b> Built a custom content management system with an admin login, so the owners can update the site themselves without a developer.</li>
+            <li><b>SEO.</b> Set up search engine optimization for the new site.</li>
           </ul>
           <div class="facts">
-            <div><b>6</b><span>rental options</span></div>
-            <div><b>2</b><span>neighborhoods</span></div>
-            <div><b>5.0★</b><span>62 reviews</span></div>
-            <div><b>Vercel</b><span>hosting</span></div>
+            <div><b>From scratch</b><span>design and build</span></div>
+            <div><b>Custom CMS</b><span>with admin login</span></div>
+            <div><b>6</b><span>rental listings</span></div>
+            <div><b>SEO</b><span>set up for search</span></div>
           </div>
-          <div class="tags"><span class="tag">Web design</span><span class="tag">Responsive</span><span class="tag">Booking</span><span class="tag">Vercel</span></div>
+          <div class="tags"><span class="tag">Client work</span><span class="tag">Web development</span><span class="tag">CMS</span><span class="tag">SEO</span><span class="tag">Vercel</span></div>
           <div class="links"><a class="btn primary" href="https://shift-vacation-rentals-test.vercel.app/" target="_blank" rel="noopener">Visit the site ↗</a></div>
         </div>
       </article>
+
+      <ol class="entries">
+        <li class="entry">
+          <div class="when">Mar – Jun 2026</div>
+          <div>
+            <h3>Intern Software Engineer <span class="org">· AI Managing Services</span></h3>
+            <ul>
+              <li>Interviewed 8 sales reps and analyzed call transcripts to build a customer discovery form, helping lift sales by about 10%.</li>
+              <li>Automated UTM and lead-data capture with direct CRM sync, saving 10+ hours of manual entry each week.</li>
+              <li>Built an automated, location-tailored lead-magnet email system that generated 200+ leads, plus dashboards and alerts for marketing metrics.</li>
+            </ul>
+            <div class="tags"><span class="tag">Automation</span><span class="tag">CRM integration</span><span class="tag">Dashboards</span></div>
+          </div>
+        </li>
+        <li class="entry">
+          <div class="when">Feb 2026 – Present</div>
+          <div>
+            <h3>Infectious Disease Research <span class="org">· University of Oregon</span></h3>
+            <ul>
+              <li>Mapping demographics and other statistics in ArcGIS with Dr. Ellen Fitzpatrick, and drawing conclusions from the results.</li>
+              <li>Investigating models of how ecological niches correlate with the spread of infectious diseases.</li>
+            </ul>
+            <div class="tags"><span class="tag">ArcGIS</span><span class="tag">Statistics</span><span class="tag">Research</span></div>
+          </div>
+        </li>
+        <li class="entry">
+          <div class="when">Sep 2024 – Jun 2025</div>
+          <div>
+            <h3>AI LLM Trainer <span class="org">· DataAnnotation / Handshake AI</span></h3>
+            <ul>
+              <li>Wrote coding and math prompts to fine-tune LLMs, comparing responses for comprehension, correctness, and logical validity.</li>
+              <li>Corrected peer reviews of LLM outputs and analyzed spreadsheet data with Python and Pandas.</li>
+            </ul>
+            <div class="tags"><span class="tag">LLMs</span><span class="tag">Python</span><span class="tag">Pandas</span></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section id="projects">
+      <h2>Projects</h2>
 
       <article class="feature">
         <div class="media chessmedia" aria-hidden="true">
           <div class="miniboard" id="miniboard"></div>
         </div>
         <div class="body">
-          <div class="kicker">Machine learning · Personal project</div>
-          <h3><a href="https://github.com/zanderrjohnson-CS/ChessGame" target="_blank" rel="noopener">Neural-network chess engine<span class="arrow">↗</span></a></h3>
-          <p>I wanted to understand how machine learning works in practice, so I built a chess engine that learns from grandmaster games. It plays at roughly 2100 on Lichess, and you can play it right here in your browser.</p>
+          <div class="kicker">Jan 2026 · Personal project</div>
+          <h3>Neural-network chess engine</h3>
+          <p>A chess engine that learned from grandmaster games. It plays at roughly 2100 on Lichess, and you can play it here in your browser.</p>
+          <div class="sub">Skills I developed</div>
           <ul class="points">
-            <li><b>Data and encoding:</b> grandmaster games from chess.com, with each board turned into a 16×8×8 array and each move mapped to one of 1,792 output slots.</li>
-            <li><b>Model:</b> a convolutional network with 6 residual blocks, trained in PyTorch to predict the grandmaster's move.</li>
-            <li><b>Search:</b> the network proposes moves, then an alpha-beta search looks 4 moves ahead, scores positions by material and piece placement, and lets the network break near-ties.</li>
-            <li><b>Iterations:</b> cutting impossible moves from the output shrank the model from 40.7M to 27.6M parameters and sped up training by about 20%. Splitting validation by game and adding early stopping improved it further.</li>
+            <li><b>Deep learning in PyTorch.</b> Designed and trained a convolutional policy network with 6 residual blocks that outputs a probability for every move.</li>
+            <li><b>Data pipelines.</b> Built a dataset from elite chess.com games through its API, encoding each board as a 16×8×8 tensor and each move as one of 1,792 indices.</li>
+            <li><b>Model iteration.</b> Cut impossible moves from the output to shrink the model from 40.7M to 27.6M parameters and train about 20% faster, then split validation by game and added early stopping.</li>
+            <li><b>Algorithms.</b> Combined the network with an alpha-beta search that looks 4 moves ahead, and ported the whole engine to JavaScript so it runs in the browser.</li>
           </ul>
           <div class="facts">
             <div><b>27.6M</b><span>parameters</span></div>
@@ -308,72 +371,51 @@
             <div><b>~100K</b><span>training positions</span></div>
             <div><b>~2100</b><span>Lichess rating</span></div>
           </div>
-          <div class="tags"><span class="tag">PyTorch</span><span class="tag">CNN</span><span class="tag">Alpha-beta search</span><span class="tag">JavaScript</span></div>
+          <div class="tags"><span class="tag">PyTorch</span><span class="tag">python-chess</span><span class="tag">chess.com API</span><span class="tag">Alpha-beta search</span><span class="tag">JavaScript</span></div>
           <div class="links"><button class="btn primary" id="openPlay" type="button">Play the engine</button><a class="btn" href="https://github.com/zanderrjohnson-CS/ChessGame" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
         </div>
       </article>
-    </section>
 
-    <section id="experience">
-      <h2>Experience</h2>
-      <ol class="entries">
-        <li class="entry">
-          <div class="when">Mar – Sep 2026</div>
-          <div>
-            <h3>AI Engineering Intern <span class="org">· Modern-Amenities</span></h3>
-            <ul>
-              <li>Built AI agents and automations supporting cold email, content, paid media, SEO, and sales.</li>
-              <li>Built analytics and reporting tools: dashboards, alerts, and performance monitoring.</li>
-              <li>Built transcript analysis tools for objection mining, summarization, tagging, and insight extraction.</li>
-              <li>Led the intern cohort as group leader.</li>
-            </ul>
-            <div class="tags"><span class="tag">Python</span><span class="tag">LLMs</span><span class="tag">AI agents</span><span class="tag">Dashboards</span></div>
-          </div>
-        </li>
-        <li class="entry">
-          <div class="when">2024 – 2025</div>
-          <div>
-            <h3>LLM Trainer <span class="org">· DataAnnotation</span></h3>
-            <p>Evaluated large language model outputs for accuracy, including responses that required data manipulation in Python.</p>
-            <div class="tags"><span class="tag">LLMs</span><span class="tag">Python</span><span class="tag">Evaluation</span></div>
-          </div>
-        </li>
-      </ol>
-      <a class="more-link" href="https://www.linkedin.com/in/zander-johnson-65108838b/" target="_blank" rel="noopener">Full history on LinkedIn ↗</a>
-    </section>
-
-    <section id="more">
-      <h2>Other projects</h2>
       <ol class="entries">
         <li class="entry">
           <div class="when">Spring 2026</div>
           <div>
             <h3>Putting simulator · QuackHacks<span class="arrow">↗</span></h3>
-            <p>Turned an iPhone camera, a putter, and two strips of tape into a golf simulator at the University of Oregon's hackathon. OpenCV tracks the ball and putter, and a Godot game plays out the shot with real speed and aim. Built solo.</p>
+            <p>Built solo at the University of Oregon hackathon: OpenCV tracks a real ball and putter through an iPhone camera, and a Godot game plays out the shot.</p>
             <div class="tags"><span class="tag">Python</span><span class="tag">OpenCV</span><span class="tag">Godot</span></div>
           </div>
           <a class="cover" href="https://github.com/zanderrjohnson-CS/QuackHacks26" target="_blank" rel="noopener" aria-label="Putting simulator source"></a>
         </li>
         <li class="entry">
-          <div class="when">2026</div>
+          <div class="when">Oct 2025</div>
           <div>
-            <h3>AI LinkedIn poster<span class="arrow">↗</span></h3>
-            <p>Uses the Gemini API to draft and refine LinkedIn posts, then posts or schedules them. Selenium scrapes post statistics and groups posts by category to show which channels perform best.</p>
-            <div class="tags"><span class="tag">Python</span><span class="tag">Gemini API</span><span class="tag">Selenium</span></div>
+            <h3>GPT-style LLM from scratch<span class="arrow">↗</span></h3>
+            <p>Implemented token embeddings and multi-head attention, pretrained the model on raw text, then fine-tuned it for classification and instruction following.</p>
+            <div class="tags"><span class="tag">PyTorch</span><span class="tag">Tiktoken</span><span class="tag">Ollama</span></div>
           </div>
-          <a class="cover" href="https://github.com/zanderrjohnson-CS/Modern_AI_LinkedIn_Poster" target="_blank" rel="noopener" aria-label="AI LinkedIn poster source"></a>
+          <a class="cover" href="https://github.com/zanderrjohnson-CS/AI-LLM" target="_blank" rel="noopener" aria-label="LLM from scratch source"></a>
         </li>
         <li class="entry">
-          <div class="when">2025</div>
+          <div class="when">Sep 2025</div>
           <div>
-            <h3>NBA game predictor<span class="arrow">↗</span></h3>
-            <p>Scrapes ESPN statistics with Selenium, predicts game results with a custom algorithm, and backtests the returns.</p>
-            <div class="tags"><span class="tag">Python</span><span class="tag">Selenium</span><span class="tag">Data analysis</span></div>
+            <h3>NBA + MLB stat prediction model<span class="arrow">↗</span></h3>
+            <p>Predicts player and game outcomes, using Selenium to scrape statistics from the web in real time to train the model.</p>
+            <div class="tags"><span class="tag">Python</span><span class="tag">Pandas</span><span class="tag">Selenium</span></div>
           </div>
-          <a class="cover" href="https://github.com/zanderrjohnson-CS/NBA_alg" target="_blank" rel="noopener" aria-label="NBA game predictor source"></a>
+          <a class="cover" href="https://github.com/zanderrjohnson-CS/NBA_alg" target="_blank" rel="noopener" aria-label="NBA and MLB prediction model source"></a>
         </li>
       </ol>
       <a class="more-link" href="https://github.com/zanderrjohnson-CS" target="_blank" rel="noopener">All projects on GitHub ↗</a>
+    </section>
+
+    <section id="skills">
+      <h2>Skills</h2>
+      <div class="skillgroups">
+        <div><h4>Languages</h4><div class="tags"><span class="tag">Python</span><span class="tag">C/C++</span><span class="tag">TypeScript</span><span class="tag">SQL</span><span class="tag">HTML</span><span class="tag">Swift</span><span class="tag">SML</span><span class="tag">Assembly</span></div></div>
+        <div><h4>AI &amp; data</h4><div class="tags"><span class="tag">PyTorch</span><span class="tag">Pandas</span><span class="tag">PyTensor</span><span class="tag">RAG</span><span class="tag">MCP</span><span class="tag">OpenAI API</span><span class="tag">Selenium</span></div></div>
+        <div><h4>Product &amp; infrastructure</h4><div class="tags"><span class="tag">Supabase</span><span class="tag">Clerk</span><span class="tag">Stripe</span><span class="tag">Resend</span><span class="tag">Sentry</span><span class="tag">PostHog</span><span class="tag">Google Maps API</span><span class="tag">Apollo</span><span class="tag">Git/GitHub</span><span class="tag">Linux</span></div></div>
+        <div><h4>Concepts</h4><div class="tags"><span class="tag">Object-oriented design</span><span class="tag">Data structures &amp; algorithms</span><span class="tag">Functional programming</span><span class="tag">GenAI/LLMs</span><span class="tag">Graph theory</span><span class="tag">Linear algebra</span><span class="tag">Statistics</span></div></div>
+      </div>
     </section>
 
     <footer>Built with HTML, CSS, and JavaScript. Layout inspired by the portfolios of Brittany Chiang and Lee Robinson. The chess engine runs locally in your browser.</footer>
